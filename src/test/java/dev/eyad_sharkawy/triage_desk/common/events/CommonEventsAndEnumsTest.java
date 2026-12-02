@@ -51,6 +51,23 @@ class CommonEventsAndEnumsTest {
         assertThat(resolved.resolvedBy()).isEqualTo(agentId);
         assertThat(resolved.resolutionSummary()).isEqualTo("Fixed");
         assertThat(resolved.resolvedAt()).isEqualTo(now);
+
+        var verificationRequested =
+                new TenantVerificationRequestedEvent(
+                        "evt-1",
+                        "Acme Corp",
+                        "tenant_acme_123456",
+                        "owner@acme.com",
+                        "Jane",
+                        "Doe",
+                        "tok-123",
+                        "http://localhost:4200/onboarding/verify?token=tok-123",
+                        now,
+                        now.plusSeconds(1800));
+        assertThat(verificationRequested.eventId()).isEqualTo("evt-1");
+        assertThat(verificationRequested.tenantSlug()).isEqualTo("tenant_acme_123456");
+        assertThat(verificationRequested.recipientEmail()).isEqualTo("owner@acme.com");
+        assertThat(verificationRequested.expiresAt()).isEqualTo(now.plusSeconds(1800));
     }
 
     @Test
