@@ -14,14 +14,13 @@ pipeline {
             stages {
                 stage('Lint and Format') {
                     steps {
-                        sh 'chmod +x ./mvnw'
-                        sh './mvnw spotless:check checkstyle:check'
+                        sh 'bash ci/lint-and-format.sh'
                     }
                 }
 
                 stage('Unit Tests') {
                     steps {
-                        sh './mvnw clean test'
+                        sh 'bash ci/test.sh'
                     }
                 }
 
@@ -29,9 +28,7 @@ pipeline {
                     steps {
                         withSonarQubeEnv('SonarQube') {
                             withEnv(["SONAR_USER_HOME=${env.WORKSPACE}/.sonar"]) {
-                                sh 'rm -rf "${SONAR_USER_HOME}/cache" || true'
-                                // Uses full plugin coordinate to avoid "No plugin found" error
-                                sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=triage-desk-common'
+                                sh 'bash ci/sonar.sh'
                             }
                         }
 
@@ -49,22 +46,7 @@ pipeline {
                         GITHUB_CREDS = credentials('github-package-creds')
                     }
                     steps {
-                        // Using triple single-quotes (''') so the shell safely handles the secret
-                        sh '''
-                            cat << EOF > settings.xml
-<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
-    <servers>
-        <server>
-            <id>github</id>
-            <username>${GITHUB_CREDS_USR}</username>
-            <password>${GITHUB_CREDS_PSW}</password>
-        </server>
-    </servers>
-</settings>
-EOF
-                        '''
-
-                        sh './mvnw deploy -DskipTests -s settings.xml'
+                        sh 'bash ci/deploy.sh'
                     }
                     post {
                         always {
