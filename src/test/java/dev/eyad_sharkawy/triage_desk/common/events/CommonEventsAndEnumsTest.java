@@ -98,4 +98,17 @@ class CommonEventsAndEnumsTest {
         assertThat(detail.message()).isEqualTo("message");
         assertThat(detail.rejectedValue()).isEqualTo("rejected");
     }
+
+    @Test
+    void shouldExposeExpectedKafkaHeaderAndEventTypeConstants() {
+        assertThat(KafkaEventHeaders.EVENT_TYPE).isEqualTo("X-Event-Type");
+        assertThat(KafkaEventHeaders.TENANT_ID).isEqualTo("X-Tenant-ID");
+        assertThat(KafkaEventHeaders.SOURCE_SERVICE).isEqualTo("X-Source-Service");
+
+        assertThat(EventTypes.TENANT_VERIFICATION_REQUESTED)
+                .isEqualTo("TenantVerificationRequested");
+        assertThat(EventTypes.TICKET_CREATED).isEqualTo("TicketCreated");
+        assertThat(EventTypes.TICKET_ASSIGNED).isEqualTo("TicketAssigned");
+        assertThat(EventTypes.TICKET_RESOLVED).isEqualTo("TicketResolved");
+    }
 }
