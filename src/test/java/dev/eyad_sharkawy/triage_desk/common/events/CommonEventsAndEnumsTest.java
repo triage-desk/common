@@ -26,7 +26,7 @@ class CommonEventsAndEnumsTest {
                         customerId,
                         "customer@example.com",
                         "Test",
-                        "HIGH",
+                        TicketPriority.HIGH,
                         now,
                         now.plusSeconds(3600));
         var assigned = new TicketAssignedEvent(ticketId, tenantId, agentId, now);
@@ -37,7 +37,7 @@ class CommonEventsAndEnumsTest {
         assertThat(created.customerId()).isEqualTo(customerId);
         assertThat(created.customerEmail()).isEqualTo("customer@example.com");
         assertThat(created.subject()).isEqualTo("Test");
-        assertThat(created.priority()).isEqualTo("HIGH");
+        assertThat(created.priority()).isEqualTo(TicketPriority.HIGH);
         assertThat(created.createdAt()).isEqualTo(now);
         assertThat(created.slaDueAt()).isEqualTo(now.plusSeconds(3600));
 

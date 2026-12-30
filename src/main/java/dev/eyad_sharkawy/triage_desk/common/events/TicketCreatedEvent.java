@@ -1,5 +1,6 @@
 package dev.eyad_sharkawy.triage_desk.common.events;
 
+import dev.eyad_sharkawy.triage_desk.common.domain.TicketPriority;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
@@ -11,6 +12,6 @@ public record TicketCreatedEvent(
         @NotNull UUID customerId,
         @NotBlank String customerEmail,
         @NotBlank String subject,
-        @NotBlank String priority,
+        @NotNull TicketPriority priority,
         @NotNull Instant createdAt,
         @NotNull Instant slaDueAt) {}
