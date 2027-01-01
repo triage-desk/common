@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class CommonEventsAndEnumsTest {
 
     @Test
-    void shouldInstantiateEvents() {
+    void shouldInstantiateTicketEvents() {
         UUID ticketId = UUID.randomUUID();
         UUID tenantId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
@@ -52,8 +52,36 @@ class CommonEventsAndEnumsTest {
         assertThat(resolved.resolvedBy()).isEqualTo(agentId);
         assertThat(resolved.resolutionSummary()).isEqualTo("Fixed");
         assertThat(resolved.resolvedAt()).isEqualTo(now);
+    }
 
+    @Test
+    void shouldInstantiateTicketStatusUpdatedEvent() {
+        UUID ticketId = UUID.randomUUID();
+        UUID tenantId = UUID.randomUUID();
+        UUID agentId = UUID.randomUUID();
+        Instant now = Instant.now();
+
+        var statusUpdated =
+                new TicketStatusUpdatedEvent(
+                        ticketId,
+                        tenantId,
+                        TicketStatus.ASSIGNED,
+                        TicketStatus.IN_PROGRESS,
+                        agentId,
+                        now);
+
+        assertThat(statusUpdated.ticketId()).isEqualTo(ticketId);
+        assertThat(statusUpdated.tenantId()).isEqualTo(tenantId);
+        assertThat(statusUpdated.previousStatus()).isEqualTo(TicketStatus.ASSIGNED);
+        assertThat(statusUpdated.newStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(statusUpdated.updatedBy()).isEqualTo(agentId);
+        assertThat(statusUpdated.updatedAt()).isEqualTo(now);
+    }
+
+    @Test
+    void shouldInstantiateTenantVerificationRequestedEvent() {
         UUID eventId = UUID.randomUUID();
+        Instant now = Instant.now();
         String tenantName = "Acme Corp";
         String tenantSlug = "tenant_acme_123456";
         String ownerEmail = "owner@acme.com";
@@ -74,6 +102,7 @@ class CommonEventsAndEnumsTest {
                         link,
                         now,
                         now.plusSeconds(1800));
+
         assertThat(verificationRequested.eventId()).isEqualTo(eventId);
         assertThat(verificationRequested.tenantName()).isEqualTo(tenantName);
         assertThat(verificationRequested.tenantSlug()).isEqualTo(tenantSlug);
@@ -84,9 +113,20 @@ class CommonEventsAndEnumsTest {
         assertThat(verificationRequested.verificationLink()).isEqualTo(link);
         assertThat(verificationRequested.requestedAt()).isEqualTo(now);
         assertThat(verificationRequested.expiresAt()).isEqualTo(now.plusSeconds(1800));
+    }
 
-        UserRole role = UserRole.SUPPORT_AGENT;
+    @Test
+    void shouldInstantiateStaffInvitationRequestedEvent() {
+        UUID eventId = UUID.randomUUID();
+        UUID tenantId = UUID.randomUUID();
+        Instant now = Instant.now();
+        String tenantName = "Acme Corp";
+        String tenantSlug = "tenant_acme_123456";
+        String ownerEmail = "owner@acme.com";
         String staffEmail = "support@acme.com";
+        UserRole role = UserRole.SUPPORT_AGENT;
+        String token = "tok-123";
+        String link = "http://localhost:4200/invitations/accept?token=tok-123";
 
         var invitationRequested =
                 new StaffInvitationRequestedEvent(
@@ -101,6 +141,7 @@ class CommonEventsAndEnumsTest {
                         link,
                         now,
                         now.plusSeconds(1800));
+
         assertThat(invitationRequested.eventId()).isEqualTo(eventId);
         assertThat(invitationRequested.tenantId()).isEqualTo(tenantId);
         assertThat(invitationRequested.tenantName()).isEqualTo(tenantName);
@@ -112,21 +153,6 @@ class CommonEventsAndEnumsTest {
         assertThat(invitationRequested.invitationLink()).isEqualTo(link);
         assertThat(invitationRequested.requestedAt()).isEqualTo(now);
         assertThat(invitationRequested.expiresAt()).isEqualTo(now.plusSeconds(1800));
-
-        var statusUpdated =
-                new TicketStatusUpdatedEvent(
-                        ticketId,
-                        tenantId,
-                        TicketStatus.ASSIGNED,
-                        TicketStatus.IN_PROGRESS,
-                        agentId,
-                        now);
-        assertThat(statusUpdated.ticketId()).isEqualTo(ticketId);
-        assertThat(statusUpdated.tenantId()).isEqualTo(tenantId);
-        assertThat(statusUpdated.previousStatus()).isEqualTo(TicketStatus.ASSIGNED);
-        assertThat(statusUpdated.newStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
-        assertThat(statusUpdated.updatedBy()).isEqualTo(agentId);
-        assertThat(statusUpdated.updatedAt()).isEqualTo(now);
     }
 
     @Test
