@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.eyad_sharkawy.triage_desk.common.domain.TicketPriority;
 import dev.eyad_sharkawy.triage_desk.common.domain.TicketStatus;
+import dev.eyad_sharkawy.triage_desk.common.domain.UserRole;
 import dev.eyad_sharkawy.triage_desk.common.dto.ValidationErrorDetail;
 import java.time.Instant;
 import java.util.UUID;
@@ -52,22 +53,80 @@ class CommonEventsAndEnumsTest {
         assertThat(resolved.resolutionSummary()).isEqualTo("Fixed");
         assertThat(resolved.resolvedAt()).isEqualTo(now);
 
+        UUID eventId = UUID.randomUUID();
+        String tenantName = "Acme Corp";
+        String tenantSlug = "tenant_acme_123456";
+        String ownerEmail = "owner@acme.com";
+        String firstName = "Jane";
+        String lastName = "Doe";
+        String token = "tok-123";
+        String link = "http://localhost:4200/onboarding/verify?token=tok-123";
+
         var verificationRequested =
                 new TenantVerificationRequestedEvent(
-                        "evt-1",
-                        "Acme Corp",
-                        "tenant_acme_123456",
-                        "owner@acme.com",
-                        "Jane",
-                        "Doe",
-                        "tok-123",
-                        "http://localhost:4200/onboarding/verify?token=tok-123",
+                        eventId,
+                        tenantName,
+                        tenantSlug,
+                        ownerEmail,
+                        firstName,
+                        lastName,
+                        token,
+                        link,
                         now,
                         now.plusSeconds(1800));
-        assertThat(verificationRequested.eventId()).isEqualTo("evt-1");
-        assertThat(verificationRequested.tenantSlug()).isEqualTo("tenant_acme_123456");
-        assertThat(verificationRequested.recipientEmail()).isEqualTo("owner@acme.com");
+        assertThat(verificationRequested.eventId()).isEqualTo(eventId);
+        assertThat(verificationRequested.tenantName()).isEqualTo(tenantName);
+        assertThat(verificationRequested.tenantSlug()).isEqualTo(tenantSlug);
+        assertThat(verificationRequested.recipientEmail()).isEqualTo(ownerEmail);
+        assertThat(verificationRequested.firstName()).isEqualTo(firstName);
+        assertThat(verificationRequested.lastName()).isEqualTo(lastName);
+        assertThat(verificationRequested.verificationToken()).isEqualTo(token);
+        assertThat(verificationRequested.verificationLink()).isEqualTo(link);
+        assertThat(verificationRequested.requestedAt()).isEqualTo(now);
         assertThat(verificationRequested.expiresAt()).isEqualTo(now.plusSeconds(1800));
+
+        UserRole role = UserRole.SUPPORT_AGENT;
+        String staffEmail = "support@acme.com";
+
+        var invitationRequested =
+                new StaffInvitationRequestedEvent(
+                        eventId,
+                        tenantId,
+                        tenantName,
+                        tenantSlug,
+                        staffEmail,
+                        role,
+                        ownerEmail,
+                        token,
+                        link,
+                        now,
+                        now.plusSeconds(1800));
+        assertThat(invitationRequested.eventId()).isEqualTo(eventId);
+        assertThat(invitationRequested.tenantId()).isEqualTo(tenantId);
+        assertThat(invitationRequested.tenantName()).isEqualTo(tenantName);
+        assertThat(invitationRequested.tenantSlug()).isEqualTo(tenantSlug);
+        assertThat(invitationRequested.recipientEmail()).isEqualTo(staffEmail);
+        assertThat(invitationRequested.role()).isEqualTo(role);
+        assertThat(invitationRequested.invitedByEmail()).isEqualTo(ownerEmail);
+        assertThat(invitationRequested.invitationToken()).isEqualTo(token);
+        assertThat(invitationRequested.invitationLink()).isEqualTo(link);
+        assertThat(invitationRequested.requestedAt()).isEqualTo(now);
+        assertThat(invitationRequested.expiresAt()).isEqualTo(now.plusSeconds(1800));
+
+        var statusUpdated =
+                new TicketStatusUpdatedEvent(
+                        ticketId,
+                        tenantId,
+                        TicketStatus.ASSIGNED,
+                        TicketStatus.IN_PROGRESS,
+                        agentId,
+                        now);
+        assertThat(statusUpdated.ticketId()).isEqualTo(ticketId);
+        assertThat(statusUpdated.tenantId()).isEqualTo(tenantId);
+        assertThat(statusUpdated.previousStatus()).isEqualTo(TicketStatus.ASSIGNED);
+        assertThat(statusUpdated.newStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(statusUpdated.updatedBy()).isEqualTo(agentId);
+        assertThat(statusUpdated.updatedAt()).isEqualTo(now);
     }
 
     @Test
@@ -89,6 +148,14 @@ class CommonEventsAndEnumsTest {
                         TicketStatus.RESOLVED,
                         TicketStatus.CLOSED);
         assertThat(TicketStatus.valueOf("OPEN")).isEqualTo(TicketStatus.OPEN);
+
+        assertThat(UserRole.values())
+                .containsExactly(
+                        UserRole.TENANT_OWNER,
+                        UserRole.TENANT_ADMIN,
+                        UserRole.SUPPORT_AGENT,
+                        UserRole.CUSTOMER_USER);
+        assertThat(UserRole.valueOf("SUPPORT_AGENT")).isEqualTo(UserRole.SUPPORT_AGENT);
     }
 
     @Test
@@ -110,5 +177,7 @@ class CommonEventsAndEnumsTest {
         assertThat(EventTypes.TICKET_CREATED).isEqualTo("TicketCreated");
         assertThat(EventTypes.TICKET_ASSIGNED).isEqualTo("TicketAssigned");
         assertThat(EventTypes.TICKET_RESOLVED).isEqualTo("TicketResolved");
+        assertThat(EventTypes.STAFF_INVITATION_REQUESTED).isEqualTo("StaffInvitationRequested");
+        assertThat(EventTypes.TICKET_STATUS_UPDATED).isEqualTo("TicketStatusUpdated");
     }
 }

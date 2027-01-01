@@ -4,12 +4,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
+import java.util.UUID;
 import org.jspecify.annotations.NullMarked;
 
 /** Immutable Kafka event requesting verification email delivery for pending tenant onboarding. */
 @NullMarked
 public record TenantVerificationRequestedEvent(
-        @NotBlank String eventId,
+        @NotNull UUID eventId,
         @NotBlank String tenantName,
         @NotBlank String tenantSlug,
         @NotBlank @Email String recipientEmail,
