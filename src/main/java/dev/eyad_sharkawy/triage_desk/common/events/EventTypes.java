@@ -10,6 +10,8 @@ public final class EventTypes {
     public static final String TICKET_CREATED = "TicketCreated";
     public static final String TICKET_ASSIGNED = "TicketAssigned";
     public static final String TICKET_RESOLVED = "TicketResolved";
+    public static final String STAFF_INVITATION_REQUESTED = "StaffInvitationRequested";
+    public static final String TICKET_STATUS_UPDATED = "TicketStatusUpdated";
 
     private EventTypes() {}
 }
